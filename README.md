@@ -4,13 +4,13 @@ Smart Information Systems Engineering — Unit 10: AI Governance
 
 ## 1. Project overview
 
-This educational project demonstrates three governance patterns inside a working Python recommendation system. A small fitted classifier learns the proportion of users who prefer sports content in each age-band/postcode-band group. It recommends sports or general entertainment content; it is not used for credit, hiring, education, medical decisions or other consequential purposes.
+This project is an educational initiative to illustrate three types of governance within a functioning Python recommendation system. A small fitted classifier is able to determine the ratio of users who like sports content on each age-band/postcode-band. It makes recommendations for sports or general entertainment, but not for credit, employment, education or medical or other important reasons.
 
-The 24 sample users are entirely synthetic. The application is a local, single-process prototype, not a deployed service. It has no third-party data transfers or external APIs.
+All of the sample users are completely artificial. This is not a deployed application, it is a prototype that is run on a local machine, with a single process. No third party data transfers or external APIs.
 
 ## 2. Legal scope
 
-The scope below assumes a future EU deployment processing real personal data for the stated purpose. The current synthetic demonstration is designed to illustrate the controls, not to assert that synthetic records themselves are personal data. Article mappings follow the course material (SISE Unit 10, slides 9–14, 35–36, 43 and 54).
+The scope below assumes a future EU deployment processing real personal data for the stated purpose
 
 | Law | Scope and rationale |
 | --- | --- |
@@ -20,7 +20,6 @@ The scope below assumes a future EU deployment processing real personal data for
 | Data Act — Regulation (EU) 2023/2854 | No connected product, related device service or cloud data-processing service is supplied. No Data Act-specific duties are implemented here. |
 | Product Liability Directive — Directive (EU) 2024/2853 | The local academic demo is not commercially supplied as a product. Reassess product liability and national implementation before commercial distribution. |
 
-This is a technical coursework scope, not a complete legal compliance assessment. In a real deployment, the lawful basis, consent interface, legal exceptions, risk classification and retention periods must be assessed separately.
 
 ## 3. Selected patterns and legal mapping
 
@@ -38,9 +37,9 @@ Each user has an explicit per-purpose permission. Training accepts only records 
 
 ### Pattern 3 — De-identify Before Training
 
-The training pipeline uses an explicit feature allow-list. It removes names, emails, raw IDs and all free text, replaces user IDs with HMAC-SHA256 pseudonyms, generalises ages into five-year bands and postcodes into two-digit regions, and checks that every age/postcode group contains at least ten distinct subjects. Training fails closed if any group fails this check. The model learns only from the generalised features and the synthetic preference label; the pseudonym is used for lineage, not prediction.
+An explicit feature allow list is employed in the training pipeline. It strips off names, emails, raw IDs and all free text, replaces user IDs with HMAC-SHA256 pseudonyms, normalizes ages into 5 year bands, normalizes postcode to 2 digit region, and enforces at least 10 unique subjects in each age/postcode band. If any group fails this check, training will fail closed. The model is only trained with the generalised features plus the synthetic preference label, and the pseudonym is not used for lineage, but for prediction.
 
-This is a limited k-anonymity-style check of selected quasi-identifiers, not proof of anonymisation. Pseudonymised records remain personal data in a real deployment. Removing free text entirely is a deliberate alternative to text scrubbing because this model does not need text. The secret key is generated at runtime and never committed to the repository.
+This is only a limited k-anonymity check of specified quasi-identifiers, and is not a proof of anonymisation. In a real deployment, pseudonymised records continue to be personal data. If you do not want to scrub the text, it's a conscious decision not to do so, and a model that doesn't require text. The secret key is created at runtime, and not stored in the repository.
 
 ### Pattern 10 — Rights Request Workflow
 
@@ -51,7 +50,6 @@ The system registers a request, computes a one-calendar-month response deadline,
 - **Objection:** blocks the selected purpose, overriding prior permission. A training objection removes the derived training record and retires the affected model; an objection to personalisation blocks recommendations.
 - **Maintenance:** removes queued backup copies and refits the classifier from currently permitted, de-identified records. If the group-size check fails, the old model remains unavailable and the follow-up remains pending.
 
-The example accepts all valid erasure and objection requests; it does not implement legal exceptions or adjudication. It records a deadline and prepares a response synchronously, but does not implement email delivery or a deadline monitoring service.
 
 ## 4. Architecture
 
@@ -66,7 +64,7 @@ The project uses object-oriented programming and composition. Each class has a s
 | `RightsWorkflow` | Track and process rights requests. |
 | `RecommendationSystem` | Coordinate data storage, training, serving and maintenance. |
 
-Private attributes hold internal state. Small methods separate responsibilities without unnecessary inheritance. The demo and sample-data factory are simple entry points.
+
 
 
 ```text
@@ -149,7 +147,7 @@ ai-governance-oop/
 
 ## 8. Limitations and future work
 
-All stores, credentials, logical backup snapshots, event histories and model state exist in memory. Maintenance is explicitly invoked in the demo; there is no real scheduled backup service, persistent database, production authentication, network API or access-controlled key vault. Internal methods are trusted application code, not public endpoints. A production system would need durable request and model-lineage records, access control across storage, protected secrets, actual backup retention/purge and restore policies, operational monitoring, authenticated user interfaces and a documented legal basis and retention policy. The toy classifier is not a validated or fairness-tested production model. No real personal data should be entered in this demonstration.
+All stores, credentials, logical backup snapshots, event histories and model state are in memory. There's no scheduled backup support, persistent database, production authentication, network API or access-controlled key vault, just maintenance is expressly mentioned in the demo. Public endpoints are not trusted application code, it's internal methods. The elements of a production system would require durable request and model-lineage records, access control for storage, protected secrets, actural backup retention/purge and restore policies, operational monitoring, authenticated user interfaces, and a documented legal basis and retention policy. The toy classifier is not a validated or fairness-tested production model. This demonstration should not contain any real personal data.
 
 ## 9. References
 
